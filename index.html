@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K401 세트 메뉴</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5efe6;
+    --brown-dark: #2c1a0e;
+    --brown-mid: #6b3f1f;
+    --brown-light: #c49a6c;
+    --brown-accent: #a0522d;
+    --gold: #d4a843;
+    --white: #fdfaf6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--cream);
+    color: var(--brown-dark);
+    font-family: 'Noto Serif KR', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 배경 텍스처 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(196,154,108,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(160,82,45,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 헤더 */
+  .header {
+    text-align: center;
+    padding: 48px 24px 32px;
+    position: relative;
+  }
+
+  .header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+    margin: 20px auto 0;
+  }
+
+  .cafe-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--brown-dark);
+    letter-spacing: 4px;
+    line-height: 1;
+  }
+
+  .cafe-subtitle {
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--brown-light);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  .section-title {
+    text-align: center;
+    padding: 28px 24px 20px;
+  }
+
+  .section-title h2 {
+    font-size: 11px;
+    letter-spacing: 8px;
+    color: var(--brown-accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .section-title p {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--brown-dark);
+  }
+
+  /* 인원 탭 */
+  .tabs {
+    display: flex;
+    margin: 0 20px 24px;
+    background: rgba(44,26,14,0.06);
+    border-radius: 16px;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 4px;
+    border: none;
+    background: transparent;
+    border-radius: 13px;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brown-light);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .tab.active {
+    background: var(--brown-dark);
+    color: var(--cream);
+    box-shadow: 0 2px 8px rgba(44,26,14,0.25);
+  }
+
+  /* 세트 카드 */
+  .sets-container {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .set-panel { display: none; flex-direction: column; gap: 16px; }
+  .set-panel.active { display: flex; }
+
+  .set-card {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(44,26,14,0.08);
+    border: 1px solid rgba(196,154,108,0.2);
+    animation: slideUp 0.4s ease forwards;
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .set-card:nth-child(1) { animation-delay: 0.05s; }
+  .set-card:nth-child(2) { animation-delay: 0.12s; }
+  .set-card:nth-child(3) { animation-delay: 0.19s; }
+
+  @keyframes slideUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    padding: 20px 20px 16px;
+    background: linear-gradient(135deg, var(--brown-dark) 0%, var(--brown-mid) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-header::before {
+    content: '';
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(212,168,67,0.15);
+  }
+
+  .set-label {
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .set-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .set-emoji {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+
+  .card-body {
+    padding: 18px 20px;
+  }
+
+  .menu-items {
+    list-style: none;
+    margin-bottom: 16px;
+  }
+
+  .menu-items li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px dashed rgba(196,154,108,0.25);
+    font-size: 14px;
+    color: var(--brown-dark);
+  }
+
+  .menu-items li:last-child { border-bottom: none; }
+
+  .menu-price {
+    color: var(--brown-light);
+    font-size: 13px;
+  }
+
+  .price-row {
+    background: linear-gradient(135deg, rgba(212,168,67,0.12), rgba(196,154,108,0.1));
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(212,168,67,0.25);
+  }
+
+  .price-original {
+    font-size: 12px;
+    color: var(--brown-light);
+    text-decoration: line-through;
+  }
+
+  .price-discount {
+    font-size: 11px;
+    color: #e05c2a;
+    font-weight: 700;
+    background: rgba(224,92,42,0.1);
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 2px;
+  }
+
+  .price-set {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--brown-dark);
+  }
+
+  .price-set span {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--brown-light);
+  }
+
+  /* 기존 세트 섹션 */
+  .existing-section {
+    margin: 36px 16px 0;
+    padding: 24px 20px;
+    background: var(--brown-dark);
+    border-radius: 20px;
+    color: var(--white);
+  }
+
+  .existing-title {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .existing-subtitle {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .existing-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .existing-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    border: 1px solid rgba(212,168,67,0.2);
+  }
+
+  .existing-item-name {
+    font-size: 13px;
+    color: rgba(253,250,246,0.9);
+  }
+
+  .existing-item-price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .existing-item-price .orig {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    text-decoration: line-through;
+  }
+
+  .existing-item-price .disc {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* 푸터 */
+  .footer {
+    text-align: center;
+    padding: 36px 24px 0;
+    color: var(--brown-light);
+  }
+
+  .footer-divider {
+    width: 40px;
+    height: 1px;
+    background: var(--brown-light);
+    margin: 0 auto 16px;
+    opacity: 0.4;
+  }
+
+  .footer p {
+    font-size: 11px;
+    letter-spacing: 2px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 헤더 -->
+  <div class="header">
+    <div class="cafe-name">K401</div>
+    <div class="cafe-subtitle">Café &amp; Kitchen</div>
+  </div>
+
+  <!-- 인원별 세트 섹션 -->
+  <div class="section-title">
+    <h2>Special Set Menu</h2>
+    <p>인원별 추천 세트</p>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('t2', this)">👫 2인</button>
+    <button class="tab" onclick="switchTab('t3', this)">👨‍👩‍👦 3인</button>
+    <button class="tab" onclick="switchTab('t4', this)">👨‍👩‍👦‍👦 4인</button>
+  </div>
+
+  <div class="sets-container">
+
+    <!-- 2인 세트 -->
+    <div class="set-panel active" id="t2">
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">☕🍰</div>
+          <div class="set-label">2인 SET A</div>
+          <div class="set-name">달달한 오후</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>아메리카노 2잔</span><span class="menu-price">5,300 × 2</span></li>
+            <li><span>바스크치즈케이크 1조각</span><span class="menu-price">5,300</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 15,900원</div>
+              <div class="price-discount">🎉 2,000원 할인</div>
+            </div>
+            <div class="price-set">13,900<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">🥗☕</div>
+          <div class="set-label">2인 SET B</div>
+          <div class="set-name">감성 브런치</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>오늘의 샐러드</span><span class="menu-price">14,700</span></li>
+            <li><span>음료 2잔 (자유선택)</span><span class="menu-price">5,300~6,900 × 2</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 약 25,300원~</div>
+              <div class="price-discount">🎉 2,800원 할인</div>
+            </div>
+            <div class="price-set">22,500<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">🍱🧋</div>
+          <div class="set-label">2인 SET C</div>
+          <div class="set-name">떡볶이 데이트</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>궁평떡볶이</span><span class="menu-price">11,800</span></li>
+            <li><span>에이드 2잔 (자유선택)</span><span class="menu-price">6,900 × 2</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 25,600원</div>
+              <div class="price-discount">🎉 3,600원 할인</div>
+            </div>
+            <div class="price-set">22,000<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 3인 세트 -->
+    <div class="set-panel" id="t3">
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">☕🍰🧋</div>
+          <div class="set-label">3인 SET A</div>
+          <div class="set-name">카페 소풍</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>음료 3잔 (자유선택)</span><span class="menu-price">각 5,300~6,900</span></li>
+            <li><span>케이크 2조각 (자유선택)</span><span class="menu-price">각 5,300~6,500</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 약 28,000원~</div>
+              <div class="price-discount">🎉 약 3,000원 할인</div>
+            </div>
+            <div class="price-set">24,900<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">🍝🥗☕</div>
+          <div class="set-label">3인 SET B</div>
+          <div class="set-name">든든 한 끼</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>해물크림브레드파스타</span><span class="menu-price">16,700</span></li>
+            <li><span>오늘의 샐러드</span><span class="menu-price">14,700</span></li>
+            <li><span>음료 3잔 (자유선택)</span><span class="menu-price">5,300 × 3</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 47,300원</div>
+              <div class="price-discount">🎉 5,400원 할인</div>
+            </div>
+            <div class="price-set">41,900<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">🍱🍱🧋</div>
+          <div class="set-label">3인 SET C</div>
+          <div class="set-name">분식 파티</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>궁평떡볶이</span><span class="menu-price">11,800</span></li>
+            <li><span>궁평기름떡볶이</span><span class="menu-price">11,800</span></li>
+            <li><span>에이드 3잔 (자유선택)</span><span class="menu-price">6,900 × 3</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 44,300원</div>
+              <div class="price-discount">🎉 5,400원 할인</div>
+            </div>
+            <div class="price-set">38,900<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 4인 세트 -->
+    <div class="set-panel" id="t4">
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">☕🍰🍰</div>
+          <div class="set-label">4인 SET A</div>
+          <div class="set-name">카페 모임</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>음료 4잔 (자유선택)</span><span class="menu-price">각 5,300~6,900</span></li>
+            <li><span>케이크 2조각 (자유선택)</span><span class="menu-price">각 5,300~6,500</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 약 32,800원~</div>
+              <div class="price-discount">🎉 약 3,900원 할인</div>
+            </div>
+            <div class="price-set">28,900<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">🍝🥗🍱☕</div>
+          <div class="set-label">4인 SET B</div>
+          <div class="set-name">시골 만찬</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>해물크림브레드파스타</span><span class="menu-price">16,700</span></li>
+            <li><span>오늘의 샐러드</span><span class="menu-price">14,700</span></li>
+            <li><span>궁평떡볶이</span><span class="menu-price">11,800</span></li>
+            <li><span>음료 4잔 (자유선택)</span><span class="menu-price">5,300 × 4</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 64,400원</div>
+              <div class="price-discount">🎉 7,500원 할인</div>
+            </div>
+            <div class="price-set">56,900<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="card-header">
+          <div class="set-emoji">🍝🍝🥗🍰☕</div>
+          <div class="set-label">4인 SET C</div>
+          <div class="set-name">풀코스 피크닉</div>
+        </div>
+        <div class="card-body">
+          <ul class="menu-items">
+            <li><span>파스타 2종 (자유선택)</span><span class="menu-price">16,700 + 14,200</span></li>
+            <li><span>오늘의 샐러드</span><span class="menu-price">14,700</span></li>
+            <li><span>케이크 2조각 (자유선택)</span><span class="menu-price">5,300 × 2</span></li>
+            <li><span>음료 4잔 (자유선택)</span><span class="menu-price">5,300 × 4</span></li>
+          </ul>
+          <div class="price-row">
+            <div>
+              <div class="price-original">단품 합계 약 77,500원</div>
+              <div class="price-discount">🎉 약 9,600원 할인</div>
+            </div>
+            <div class="price-set">67,900<span>원</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 기존 세트 메뉴 -->
+  <div class="existing-section">
+    <div class="existing-title">Also Available</div>
+    <div class="existing-subtitle">기존 세트 메뉴</div>
+    <div class="existing-grid">
+      <div class="existing-item">
+        <span class="existing-item-name">☕ 바스크세트 (아메리카노 + 플레인바스크)</span>
+        <div class="existing-item-price">
+          <span class="orig">10,600</span>
+          <span class="disc">8,900</span>
+        </div>
+      </div>
+      <div class="existing-item">
+        <span class="existing-item-name">🍓 딸기감성세트 (딸기풍당 + 말차바스크)</span>
+        <div class="existing-item-price">
+          <span class="orig">13,500</span>
+          <span class="disc">11,800</span>
+        </div>
+      </div>
+      <div class="existing-item">
+        <span class="existing-item-name">🥗 브런치세트 (샐러드 + 아메리카노)</span>
+        <div class="existing-item-price">
+          <span class="orig">20,000</span>
+          <span class="disc">17,900</span>
+        </div>
+      </div>
+      <div class="existing-item">
+        <span class="existing-item-name">🍱 떡볶이커플세트 (떡볶이 + 아메리카노 + 에이드)</span>
+        <div class="existing-item-price">
+          <span class="orig">24,000</span>
+          <span class="disc">21,600</span>
+        </div>
+      </div>
+      <div class="existing-item">
+        <span class="existing-item-name">🍝 해물크림브레드 3인세트</span>
+        <div class="existing-item-price">
+          <span class="orig">47,600</span>
+          <span class="disc">41,600</span>
+        </div>
+      </div>
+      <div class="existing-item">
+        <span class="existing-item-name">👨‍👩‍👧‍👦 패밀리세트</span>
+        <div class="existing-item-price">
+          <span class="orig">95,600</span>
+          <span class="disc">81,200</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <div class="footer">
+    <div class="footer-divider"></div>
+    <p>K401 CAFÉ &amp; KITCHEN</p>
+    <p style="margin-top:6px;">세트 구성 및 가격은 변경될 수 있습니다</p>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(panelId, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.set-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById(panelId);
+    panel.classList.add('active');
+    // 애니메이션 재실행
+    panel.querySelectorAll('.set-card').forEach(card => {
+      card.style.animation = 'none';
+      card.offsetHeight;
+      card.style.animation = '';
+    });
+  }
+</script>
+</body>
+</html>
